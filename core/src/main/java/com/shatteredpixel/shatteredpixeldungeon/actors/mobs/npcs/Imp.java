@@ -209,6 +209,7 @@ public class Imp extends NPC {
 		private static boolean completed;
 
 		//variables exclusive to new quest
+		public static int hazardFreebies; //player gets two free hits from hazards before they start penalizing score
 		private static int score; //Not the score used in rankings! This score has no penalty applied
 		
 		public static void reset() {
@@ -217,6 +218,7 @@ public class Imp extends NPC {
 			completed = false;
 
 			reward = null;
+			hazardFreebies = 2;
 			score = 0;
 		}
 		
@@ -231,6 +233,7 @@ public class Imp extends NPC {
 		private static final String GIVEN		= "given";
 		private static final String COMPLETED	= "completed";
 
+		private static final String HAZRD_FREEBIES = "hazard_freebies";
 		private static final String SCORE       = "score";
 		
 		public static void storeInBundle( Bundle bundle ) {
@@ -268,6 +271,7 @@ public class Imp extends NPC {
 					score = 0;
 				} else {
 					alternative = false;
+					hazardFreebies = node.getInt( HAZRD_FREEBIES );
 					score = node.getInt( SCORE );
 				}
 				
@@ -323,11 +327,11 @@ public class Imp extends NPC {
 			Notes.remove( Notes.Landmark.IMP );
 		}
 
-		public static void complete(){
+		public static void complete(int score){
 			completed = true;
 
-			score = 4000; //TODO
-			Statistics.questScores[3] = 4000; //TODO
+			Imp.Quest.score = score;
+			Statistics.questScores[3] += score;
 			Notes.remove( Notes.Landmark.IMP );
 		}
 		
@@ -336,7 +340,7 @@ public class Imp extends NPC {
 		}
 
 		public static boolean earnedShop() {
-			return completed && (oldQuest || score >= 2000);
+			return completed && (oldQuest || score > 2000);
 		}
 	}
 }
